@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.4.1] - 2026-11-25
+- Fixed: with *Type While Speaking*, stopping could delete everything said after the first finished sentence and type nothing back. When the final pass wrote a locked sentence and the speech after it as one sentence ("…don't worry and there's also…" where live typing had "…don't worry. And there's also…"), Glossa failed to find the locked sentence in it, assumed it was the first sentence, and dropped the whole thing. Locked sentences are now dropped from the final pass only when found by content; otherwise the final pass replaces the window, locked sentences included. An empty final pass keeps the locked text instead of deleting it.
+
 ## [0.4.0] - 2026-11-15
 - New: voice commands. Hold Shift with the microphone key (or with a Fn hold or double-tap) and say what you want done; Glossa sends the transcript, the frontmost app's window title, the last 30 lines on screen and this Mac's host, user and shell to a chat model, and pastes the one command it answers with, without Return. If it can't write a sensible command it asks a short question instead, and risky commands (rm -rf, sudo, disk tools, force-push, reset --hard, kill) come with a warning. Both show in a notice at the top of the screen, which also shows the answer as it streams. Same prompt and contract as Smart Terminal's voice commands.
 - Setup notes: `~/.config/glossa/setup.txt` (*Edit Setup Notes…* in the menu) goes with every voice command, so commands can use your own hosts, ssh aliases, folders and shell helpers. A request that names another machine from the notes is written as `ssh <host> '…'`.

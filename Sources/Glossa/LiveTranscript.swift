@@ -83,7 +83,9 @@ struct LiveTranscript {
     /// How many of `sentences` (one pass over the window) are the window's locked ones:
     /// up to the best match for the last locked sentence, near where it should be.
     /// nil when there is none (the pass is too different to place).
-    private func lockedCount(in sentences: [String]) -> Int? {
+    /// `guessByCount`: with no match, assume the first sentences are the locked ones (fine for
+    /// a live pass, where a wrong guess is corrected by the next one).
+    private func lockedCount(in sentences: [String], guessByCount: Bool = true) -> Int? {
         guard let last = windowLocked.last else { return 0 }
         var best: (index: Int, score: Double)?
         for (j, s) in sentences.enumerated() {
@@ -91,6 +93,7 @@ struct LiveTranscript {
             if score > (best?.score ?? 0.5) { best = (j, score) }
         }
         if let best { return best.index + 1 }
+        guard guessByCount else { return nil }
         return sentences.count >= windowLocked.count ? windowLocked.count : nil
     }
 
@@ -133,9 +136,15 @@ struct LiveTranscript {
     }
 
     /// The whole text once the final pass is in; that pass heard the audio from `offset`.
+    /// Its locked sentences are dropped only when found by content: Whisper often merges a
+    /// locked sentence into the next one on the final pass ("…don't worry and there's…"),
+    /// and guessing by count would then drop everything said after it. Without a match the
+    /// final pass replaces the whole window, locked sentences included.
     func final(with text: String) -> String {
-        let sentences = Self.sentences(trimOverlap ? Self.dropOverlap(text, after: lockedBefore) : text)
-        guard let lockedHere = lockedCount(in: sentences) else { return Self.join(lockedBefore, Self.clean(text)) }
+        let heard = trimOverlap ? Self.dropOverlap(text, after: lockedBefore) : Self.clean(text)
+        let sentences = Self.sentences(heard)
+        guard !sentences.isEmpty else { return locked }
+        guard let lockedHere = lockedCount(in: sentences, guessByCount: false) else { return Self.join(lockedBefore, heard) }
         return Self.join(locked, sentences.dropFirst(lockedHere).joined(separator: " "))
     }
 
