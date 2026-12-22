@@ -71,10 +71,11 @@ And two keyboard settings, so Apple's own dictation stops answering the key:
 | --- | --- |
 | Press the **microphone key** | starts recording; press again to stop and transcribe |
 | **Hold** the microphone key | push-to-talk: records while held, transcribes on release |
+| **⇧⌥⌘R** | the same as the microphone key, press or hold, for keyboards without one |
 | **Double-tap Fn** | starts; any Fn tap stops |
 | **Hold Fn** | push-to-talk |
 | Fn + another key | ignored, so forward-delete and Fn-arrows still work |
-| **Shift** + any of the above | a voice command: what you say becomes one shell command (below) |
+| **Shift** + microphone key or Fn | a voice command: what you say becomes one shell command (below) |
 
 Each moment has its own short sound, all from one family: notes rise when recording starts
 and fall when it stops; dictation has a soft tone and voice commands a brighter one; a high
@@ -132,7 +133,7 @@ It is one round. If the request is unclear or would mean guessing a path it can'
 model asks a short question instead, shown in a notice at the top of the screen. Commands
 that delete files, use `sudo`, write to disks, force-push, reset or kill processes are
 pasted with a warning in the same notice. *Start Voice Command* in the menu does the same
-for mouse-only use.
+for mouse-only use, and for keyboards with neither key (⇧⌥⌘R always dictates).
 
 **Your setup.** `~/.config/glossa/setup.txt` (*Edit Setup Notes…* in the menu) is sent
 with every voice command: your servers and their ssh aliases, where projects live, your
@@ -186,6 +187,7 @@ glossary is sent. `"useContext": false` turns it off.
 | `sounds` | `true` | start / done / error sounds |
 | `minSeconds` | `0.4` | shorter recordings are dropped |
 | `micKeyCode` | `176` | the microphone key's code; `0` disables it |
+| `shortcutKeyCode` | `15` | the key that works as the microphone key together with ⇧⌥⌘ (15 is R); `0` disables it |
 | `duckPercent` | `10` | lower the output volume by this many points while recording; `0` disables it |
 | `duckOnlyIfPlaying` | `true` | only when something is playing on the output device |
 | `debug` | `false` | log Fn and special-key events |

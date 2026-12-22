@@ -97,6 +97,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func applyMonitorConfig() {
         monitor.debug = config.debug
         monitor.micKeyCode = Int64(config.micKeyCode)
+        monitor.shortcutKeyCode = Int64(config.shortcutKeyCode)
+        // Shown next to Start Recording; another key code has no letter to show.
+        toggleMenuItem.keyEquivalent = config.shortcutKeyCode == 15 ? "r" : ""
+        toggleMenuItem.keyEquivalentModifierMask = [.shift, .option, .command]
     }
 
     private func startRecording(pushToTalk: Bool, command: Bool = false) {

@@ -23,7 +23,7 @@ after every build.
 Sources/Glossa/
   main.swift          NSApplication bootstrap, accessory (menu bar only)
   AppDelegate.swift   status item, menu, permissions, the idle/recording/transcribing state machine
-  FnKeyMonitor.swift  CGEvent tap: mic key (code 176) and Fn (code 63) -> tap / toggle / holdStart / holdEnd
+  FnKeyMonitor.swift  CGEvent tap: mic key (code 176), ⇧⌥⌘R and Fn (code 63) -> tap / toggle / holdStart / holdEnd
   Recorder.swift      AVAudioEngine -> 16 kHz mono Int16 WAV in memory
   Context.swift       glossary + Accessibility text before the cursor -> Whisper prompt
   AudioDucker.swift   Core Audio: lower the output volume while recording if something is playing, restore after

@@ -3,12 +3,13 @@ import AppKit
 /// Watches the microphone/dictation key and the Fn/Globe key through a session-wide CGEvent tap.
 /// Mic key: single press -> .toggle, hold -> .holdStart/.holdEnd; the event is swallowed so Apple's
 /// Dictation never sees it. Fn: double-tap -> .toggle, hold -> push-to-talk, single tap -> .tap.
+/// ⇧⌥⌘R (`shortcutKeyCode`) works like the mic key, for keyboards that have none.
 /// A Fn press combined with another key (Fn+Backspace, Fn+arrow) emits nothing.
-/// Shift held when the key goes down marks the action as a voice command (`command: true`).
+/// Shift held when the mic key or Fn goes down marks the action as a voice command (`command: true`).
 final class FnKeyMonitor {
-    /// .tap: a single Fn tap. .toggle: Fn double-tap or a single microphone-key press.
+    /// .tap: a single Fn tap. .toggle: Fn double-tap or a single press of the microphone key or the shortcut.
     enum Action: Equatable { case tap, toggle(command: Bool), holdStart(command: Bool), holdEnd }
-    enum Source { case fn, micKey }
+    enum Source { case fn, micKey, shortcut }
 
     var onAction: ((Action) -> Void)?
     /// A key you pressed or a click (not one Glossa typed); live typing stops editing on it.
@@ -16,6 +17,8 @@ final class FnKeyMonitor {
     var debug = false
     /// Virtual key code of the keyboard's microphone/dictation key (176 on Apple keyboards). 0 disables it.
     var micKeyCode: Int64 = 176
+    /// Virtual key code that acts as the microphone key together with ⇧⌥⌘ (15 = R). 0 disables it.
+    var shortcutKeyCode: Int64 = 15
 
     private var tap: CFMachPort?
     private var fnDownAt: Date?
@@ -31,6 +34,8 @@ final class FnKeyMonitor {
     private let holdThreshold: TimeInterval = 0.35
     private let fnKeyCode: Int64 = 63
     private var activeSource: Source = .fn
+    private var shortcutDown = false
+    private static let shortcutModifiers: CGEventFlags = [.maskShift, .maskAlternate, .maskCommand]
     private let systemDefinedType: UInt32 = 14   // NSEvent.EventType.systemDefined
 
     var isActive: Bool { tap != nil }
@@ -95,6 +100,7 @@ final class FnKeyMonitor {
                 if type == .keyDown { if !isRepeat { keyDown(.micKey, shift: event.flags.contains(.maskShift)) } } else { keyUp(.micKey) }
                 return true
             }
+            if shortcutKeyCode != 0, keycode == shortcutKeyCode, handleShortcut(type: type, event: event) { return true }
             if type == .keyDown, fnDownAt != nil { otherKeyDuringFn = true; cancelHold() }
             if type == .keyDown, let onUserKey {
                 // The key code only, never the character typed.
@@ -107,12 +113,36 @@ final class FnKeyMonitor {
         let keycode = event.getIntegerValueField(.keyboardEventKeycode)
         if debug { Log.write("flagsChanged keycode=\(keycode) flags=\(event.flags.rawValue)") }
         guard keycode == fnKeyCode else {
-            // Another modifier changed while Fn is held: treat as a combo, not a tap.
-            if fnDownAt != nil { otherKeyDuringFn = true; cancelHold() }
+            // Another modifier changed while Fn is held: treat as a combo, not a tap. Not for the
+            // mic key and the shortcut, where the modifiers may be let go before the key.
+            if fnDownAt != nil, activeSource == .fn { otherKeyDuringFn = true; cancelHold() }
             return false
         }
         if event.flags.contains(.maskSecondaryFn) { keyDown(.fn, shift: event.flags.contains(.maskShift)) } else { keyUp(.fn) }
         return false
+    }
+
+    /// The shortcut's key, with or without its modifiers. Returns true when the event is the
+    /// shortcut's and should be swallowed; the bare key passes through.
+    private func handleShortcut(type: CGEventType, event: CGEvent) -> Bool {
+        if type == .keyUp {
+            // Ours whatever modifiers are still down: they are often released first.
+            guard shortcutDown else { return false }
+            shortcutDown = false
+            keyUp(.shortcut)
+            return true
+        }
+        if event.getIntegerValueField(.keyboardEventAutorepeat) != 0 { return shortcutDown }
+        if shortcutDown {
+            // A new press without a release in between: the tap missed the key-up.
+            shortcutDown = false
+            keyUp(.shortcut)
+        }
+        let held = event.flags.intersection([.maskShift, .maskAlternate, .maskCommand, .maskControl])
+        guard held == Self.shortcutModifiers else { return false }
+        shortcutDown = true
+        keyDown(.shortcut, shift: false)   // Shift is part of the shortcut, not a voice command
+        return true
     }
 
     /// `p` in global display coordinates (origin at the top left of the main screen):
@@ -161,7 +191,7 @@ final class FnKeyMonitor {
             return
         }
         if otherKeyDuringFn { return }
-        if source == .micKey {
+        if source != .fn {
             emit(.toggle(command: shiftAtPress))
             return
         }

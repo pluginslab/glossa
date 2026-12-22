@@ -33,6 +33,8 @@ struct Config: Codable {
     var debug = false
     /// Virtual key code of the keyboard's microphone/dictation key (176 on Apple keyboards). 0 = disabled.
     var micKeyCode = 176
+    /// Virtual key code of the key that, with Shift-Option-Command, acts as the microphone key (15 = R). 0 = disabled.
+    var shortcutKeyCode = 15
     /// Voice commands (Shift with the mic key or Fn): an OpenAI-style chat completions URL.
     /// Empty: derived from `endpoint` when it is a `/v1/audio/transcriptions` URL (llm-router).
     var assistEndpoint = ""
@@ -67,6 +69,7 @@ struct Config: Codable {
         duckOnlyIfPlaying = try c.decodeIfPresent(Bool.self, forKey: .duckOnlyIfPlaying) ?? duckOnlyIfPlaying
         debug = try c.decodeIfPresent(Bool.self, forKey: .debug) ?? debug
         micKeyCode = try c.decodeIfPresent(Int.self, forKey: .micKeyCode) ?? micKeyCode
+        shortcutKeyCode = try c.decodeIfPresent(Int.self, forKey: .shortcutKeyCode) ?? shortcutKeyCode
         assistEndpoint = try c.decodeIfPresent(String.self, forKey: .assistEndpoint) ?? assistEndpoint
         assistApiKey = try c.decodeIfPresent(String.self, forKey: .assistApiKey) ?? assistApiKey
         assistModel = try c.decodeIfPresent(String.self, forKey: .assistModel) ?? assistModel

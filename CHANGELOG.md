@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.0] - 2026-12-22
+- New: ⇧⌥⌘R works like the microphone key, for laptops and keyboards that don't have one: press to start and again to stop, or hold for push-to-talk. `shortcutKeyCode` picks another key to go with ⇧⌥⌘, `0` disables it. Shift is part of the shortcut, so it always dictates; voice commands stay on Shift with the microphone key or Fn, and in the menu.
+- Fixed: letting go of Shift before the microphone key could drop a voice command.
+
 ## [0.4.1] - 2026-11-25
 - Fixed: with *Type While Speaking*, stopping could delete everything said after the first finished sentence and type nothing back. When the final pass wrote a locked sentence and the speech after it as one sentence ("…don't worry and there's also…" where live typing had "…don't worry. And there's also…"), Glossa failed to find the locked sentence in it, assumed it was the first sentence, and dropped the whole thing. Locked sentences are now dropped from the final pass only when found by content; otherwise the final pass replaces the window, locked sentences included. An empty final pass keeps the locked text instead of deleting it.
 

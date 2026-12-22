@@ -19,8 +19,8 @@ happened, and what you expected.
 Useful context if you are assessing risk.
 
 **It listens to the keyboard.** A session-wide event tap sees key events in order to
-catch the microphone key and the Fn key. It reads key codes only to match those two
-keys and passes everything else through untouched. With `debug` on in `config.json`,
+catch the microphone key, the Fn key and the ⇧⌥⌘R shortcut. It reads key codes only to
+match those and passes everything else through untouched. With `debug` on in `config.json`,
 key codes of **special keys** (code 96 and up: F-keys, media keys) are logged; typed
 characters never are.
 
